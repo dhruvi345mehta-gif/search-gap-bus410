@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>The Search Gap · BUS 410 · 9-City Investigation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --paper:#f4ecdf;--paper-2:#ede4d2;--rule:#1a1a1a;--ink:#141414;--ink-2:#3a3530;
+  --muted:#7a716a;--line:#d6cdba;--line-2:#e6dec9;
+  --red:#a8261c;--red-2:#7d1c14;--blue:#1f4d8a;--gold:#9c7a1a;--green:#2a6044;--plum:#5e2f5e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--paper)}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;align-self:start;height:100vh;background:var(--paper-2);border-right:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden}
+.sb-head{padding:22px 22px 18px;border-bottom:1px solid var(--rule);border-top:5px solid var(--rule)}
+.sb-vol{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.sb-name{font-family:'Source Serif 4',serif;font-style:italic;font-weight:700;font-size:26px;letter-spacing:-.015em;line-height:1.05}
+.sb-name em{color:var(--red)}
+.sb-team{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px;line-height:1.7}
+.sb-team b{color:var(--ink);font-weight:600}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sb-nav .label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);padding:12px 22px 6px}
+.sb-nav button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 22px;font-family:'Source Serif 4',serif;font-size:14.5px;color:var(--ink-2);cursor:pointer;border-left:3px solid transparent;transition:.12s;line-height:1.3}
+.sb-nav button:hover{background:rgba(168,38,28,.05);color:var(--ink)}
+.sb-nav button.on{background:rgba(168,38,28,.08);color:var(--red);border-left-color:var(--red);font-weight:600}
+.sb-nav button .n{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);margin-right:10px;font-weight:500}
+.sb-nav button.on .n{color:var(--red)}
+.sb-foot{padding:14px 22px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.7}
+.content{min-width:0}
+.wrap{max-width:1100px;margin:0 auto;padding:44px 52px 80px}
+.page{display:none}
+.page.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+h1{font-family:'Source Serif 4',serif;font-weight:700;font-size:56px;line-height:1.04;letter-spacing:-.025em;margin:0 0 12px;max-width:16ch}
+h1 em{font-style:italic;font-weight:600;color:var(--red)}
+.standfirst{font-family:'Source Serif 4',serif;font-size:18px;line-height:1.55;color:var(--ink-2);max-width:64ch;font-weight:400;margin:0 0 22px}
+.standfirst b{color:var(--ink);font-weight:600}
+.byline{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-bottom:32px}
+.byline b{color:var(--ink);font-weight:500}
+h2.section{font-family:'Source Serif 4',serif;font-weight:700;font-size:32px;letter-spacing:-.015em;margin:52px 0 6px;line-height:1.1}
+h2.section em{font-style:italic;color:var(--red)}
+.deck{font-family:'Source Serif 4',serif;font-style:italic;font-size:16px;color:var(--ink-2);max-width:64ch;margin:0 0 24px;line-height:1.5}
+h3.fig{font-family:'Source Serif 4',serif;font-weight:600;font-size:19px;letter-spacing:-.005em;margin:0 0 4px}
+.fig-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:6px;font-weight:500}
+.caption{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.04em;color:var(--muted);margin-top:8px;line-height:1.6;max-width:76ch}
+.caption b{color:var(--ink-2);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:36px}
+.stat-box{padding:18px 18px 20px;border-right:1px solid var(--line)}
+.stat-box:last-child{border-right:none}
+.stat-box .l{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.stat-box .v{font-family:'Source Serif 4',serif;font-weight:600;font-size:42px;letter-spacing:-.025em;line-height:.95}
+.stat-box .v .u{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);font-weight:400;margin-left:2px;letter-spacing:.04em}
+.stat-box .d{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-2);margin-top:8px;letter-spacing:.04em}
+.stat-box .d .red{color:var(--red);font-weight:700}
+.pull{border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:30px 0;margin:40px 0;text-align:center}
+.pull q{display:block;font-family:'Source Serif 4',serif;font-style:italic;font-weight:600;font-size:32px;line-height:1.18;letter-spacing:-.015em;max-width:26ch;margin:0 auto;quotes:"\201C""\201D"}
+.pull q::before{content:open-quote;color:var(--red);margin-right:4px}
+.pull q::after{content:close-quote;color:var(--red);margin-left:4px}
+.pull .src{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.findings{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:24px 0}
+.find{padding:24px 22px;border-right:1px solid var(--line)}
+.find:last-child{border-right:none}
+.find .num{font-family:'Source Serif 4',serif;font-style:italic;font-weight:600;font-size:48px;line-height:.9;color:var(--red);letter-spacing:-.02em;margin-bottom:6px}
+.find h4{font-family:'Source Serif 4',serif;font-weight:700;font-size:20px;margin:0 0 8px;letter-spacing:-.005em}
+.find p{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink-2);line-height:1.55;margin:0}
+.find .stat-inline{font-family:'JetBrains Mono',monospace;color:var(--red);font-weight:700;font-size:13px}
+.fig{margin:16px 0 26px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.fig.nb{border-bottom:none;padding-bottom:0}
+.chart-wrap{position:relative;background:var(--paper-2);border:1px solid var(--line);padding:18px 20px}
+.h-280{height:280px}.h-320{height:320px}.h-360{height:360px}.h-400{height:400px}.h-440{height:440px}.h-480{height:480px}.h-520{height:520px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+table.np{width:100%;border-collapse:collapse;font-family:'Source Serif 4',serif;font-size:14px}
+table.np th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:9px 12px;border-bottom:1.5px solid var(--rule)}
+table.np td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+table.np td.num{font-family:'JetBrains Mono',monospace;color:var(--ink);font-size:13px}
+table.np tr:last-child td{border-bottom:none}
+table.np tr.black-row td{background:rgba(168,38,28,.04);font-weight:600}
+table.np tr.black-row td.num{color:var(--red)}
+.race-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle;border:1px solid rgba(0,0,0,.12)}
+.dpd{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);padding:28px 0;margin:26px 0}
+.dpd .num{font-family:'Source Serif 4',serif;font-weight:700;font-size:120px;line-height:.85;color:var(--red);letter-spacing:-.04em}
+.dpd .meta .l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+.dpd .meta h4{font-family:'Source Serif 4',serif;font-weight:700;font-size:22px;letter-spacing:-.01em;margin:0 0 8px}
+.dpd .meta p{font-family:'Source Serif 4',serif;font-size:15px;line-height:1.55;color:var(--ink-2);margin:0;max-width:58ch}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin:36px 0}
+.proof .col{padding:26px 24px;border-right:1px solid var(--line)}
+.proof .col:last-child{border-right:none}
+.proof .col .l{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:10px;font-weight:600}
+.proof .col h4{font-family:'Source Serif 4',serif;font-weight:700;font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
+.proof .col .stat-lg{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;color:var(--ink);margin:4px 0 12px;letter-spacing:.02em}
+.proof .col p{font-family:'Source Serif 4',serif;font-size:15px;line-height:1.55;color:var(--ink-2);margin:0}
+.verdict{font-family:'Source Serif 4',serif;font-weight:700;font-size:72px;letter-spacing:-.03em;line-height:.96;margin:0 0 12px;max-width:18ch}
+.verdict em{font-style:italic;color:var(--red);font-weight:600}
+.colophon{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.04em;color:var(--muted);line-height:1.7;margin-top:50px;border-top:1px solid var(--rule);padding-top:16px}
+
+.ttabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:16px;flex-wrap:wrap}
+.ttabs button{background:transparent;border:0;padding:10px 20px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:.15s;display:flex;align-items:center;gap:8px}
+.ttabs button:hover{color:var(--ink)}
+.ttabs button.on{color:var(--ink);border-bottom-color:currentColor}
+.ttabs button .d{display:inline-block;width:9px;height:9px;border-radius:50%}
+
+.city-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.city-tab{padding:6px 16px;border:1px solid var(--line);background:var(--paper-2);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:.15s}
+.city-tab:hover{border-color:var(--rule);color:var(--ink)}
+.city-tab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.city-header{border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 0;margin-bottom:20px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.city-header h3{font-family:'Source Serif 4',serif;font-weight:700;font-size:28px;letter-spacing:-.015em;margin:0}
+.city-header .city-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-align:right;letter-spacing:.08em;text-transform:uppercase}
+.city-header .city-disp{font-family:'Source Serif 4',serif;font-weight:700;font-size:22px;color:var(--red);margin-top:4px}
+
+.corr-list{display:flex;flex-direction:column;gap:0}
+.corr-row{display:grid;grid-template-columns:200px 1fr 80px;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.corr-row:last-child{border-bottom:none}
+.corr-lab{font-family:'Source Serif 4',serif;font-size:14px;color:var(--ink-2)}
+.corr-track{height:6px;background:var(--line-2);overflow:hidden}
+.corr-fill{height:100%;background:var(--red);transition:width .8s ease}
+.corr-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;text-align:right}
+.corr-val.strong{color:var(--red)}.corr-val.med{color:var(--gold)}.corr-val.weak{color:var(--muted)}
+
+.demo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.demo-card{background:var(--paper-2);border:1px solid var(--line);padding:18px}
+.demo-card .dc-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.demo-card .dc-val{font-family:'Source Serif 4',serif;font-weight:700;font-size:36px;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.demo-card .dc-val.red{color:var(--red)}
+.demo-card .dc-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-2);margin-top:6px;letter-spacing:.04em}
+
+.rank-bars{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rank-row{display:grid;grid-template-columns:90px 1fr 70px;align-items:center;gap:10px}
+.rank-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-2);font-weight:500}
+.rank-track{height:24px;background:var(--paper-2);border:1px solid var(--line);position:relative;overflow:hidden}
+.rank-fill{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.rank-fill span{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:white}
+.rank-val{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink);text-align:right}
+.rank-row.top .rank-track{border-color:var(--red)}
+.rank-row.top .rank-label{color:var(--red);font-weight:700}
+
+.reason-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.reason-card{background:var(--paper-2);border:1px solid var(--line);padding:14px}
+.reason-card .rc-race{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.reason-item{display:grid;grid-template-columns:1fr 36px;align-items:center;gap:8px;margin-bottom:7px;font-size:13px}
+.reason-item .ri-label{font-family:'Source Serif 4',serif;color:var(--ink-2)}
+.reason-item .ri-bar{height:4px;background:var(--line);position:relative;margin-top:3px;grid-column:1/-1}
+.reason-item .ri-fill{position:absolute;left:0;top:0;height:100%}
+.reason-item .ri-pct{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;text-align:right;color:var(--ink)}
+
+.ix-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.ix-card{border:1px solid var(--line);background:var(--paper-2);padding:12px}
+.ix-age{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.ix-row{display:grid;grid-template-columns:60px 1fr 38px;align-items:center;gap:6px;margin-bottom:5px}
+.ix-rl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-2)}
+.ix-bar{height:12px;background:var(--line);overflow:hidden}
+.ix-bf{height:100%}
+.ix-pct{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--ink);text-align:right}
+
+/* ── POLICY TIMELINE ── */
+.policy-timeline{display:flex;flex-direction:column;gap:0;margin:20px 0 36px;position:relative;padding-left:32px}
+.policy-timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--line)}
+.pt-item{position:relative;padding:16px 0 16px 24px;border-bottom:1px solid var(--line-2)}
+.pt-item:last-child{border-bottom:none}
+.pt-item::before{content:'';position:absolute;left:-28px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--paper-2);border:2px solid var(--line)}
+.pt-item.red::before{background:var(--red);border-color:var(--red)}
+.pt-item.green::before{background:var(--green);border-color:var(--green)}
+.pt-year{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pt-title{font-family:'Source Serif 4',serif;font-weight:700;font-size:17px;margin:0 0 5px;line-height:1.3}
+.pt-body{font-family:'Source Serif 4',serif;font-size:14px;line-height:1.55;color:var(--ink-2);margin:0;max-width:68ch}
+.pt-outcome{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;margin-top:7px;font-weight:700}
+.pt-outcome.pass{background:rgba(42,96,68,.12);color:var(--green)}
+.pt-outcome.fail{background:rgba(168,38,28,.1);color:var(--red)}
+.pt-outcome.mixed{background:rgba(156,122,26,.12);color:var(--gold)}
+
+/* ── THEN vs NOW GRID ── */
+.tnow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);margin:20px 0 36px}
+.tnow-card{padding:22px 20px;border-right:1px solid var(--line)}
+.tnow-card:last-child{border-right:none}
+.tnow-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tnow-topic{font-family:'Source Serif 4',serif;font-weight:700;font-size:16px;margin:0 0 14px;line-height:1.3}
+.tnow-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.tnow-row:last-child{border-bottom:none}
+.tnow-period{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.tnow-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.tnow-val.worse{color:var(--red)}
+.tnow-val.same{color:var(--gold)}
+.tnow-arrow{font-size:11px;color:var(--red);margin:0 6px}
+
+/* ── OPEN QUESTION ── */
+.open-q-wrap{max-width:900px;padding:20px 0}
+.open-q-year{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.open-q-divider{height:2px;background:var(--rule);margin:36px 0}
+.open-q-question{background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--red);padding:28px 32px;margin:28px 0}
+.oq-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:14px;font-weight:700}
+.oq-blockquote{font-family:'Source Serif 4',serif;font-style:italic;font-weight:600;font-size:26px;line-height:1.3;color:var(--ink);margin:0 0 16px;letter-spacing:-.01em}
+.oq-subtext{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);line-height:1.7;letter-spacing:.03em;max-width:64ch}
+.open-q-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:32px 0}
+.oqs-item{padding:18px 16px;border-right:1px solid var(--line)}
+.oqs-item:last-child{border-right:none}
+.oqs-val{font-family:'Source Serif 4',serif;font-weight:700;font-size:40px;line-height:.95;letter-spacing:-.025em;margin-bottom:8px}
+.oqs-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+
+@media(max-width:900px){
+  .tnow-grid,.open-q-stats{grid-template-columns:1fr}
+  .tnow-card,.oqs-item{border-right:none;border-bottom:1px solid var(--line)}
+  .open-q-question{padding:20px}
+  .oq-blockquote{font-size:20px}
+}
+
+/* ── CITY 9 GRID ── */
+.city9-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule);margin:20px 0 28px}
+.c9-card{padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.c9-card:nth-child(3n){border-right:none}
+.c9-card:nth-child(7),.c9-card:nth-child(8),.c9-card:nth-child(9){border-bottom:none}
+.c9-num{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.c9-city{font-family:'Source Serif 4',serif;font-weight:700;font-size:15px;color:var(--ink);margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.c9-section{margin-bottom:9px}
+.c9-label{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:2px 6px;border-radius:2px;display:inline-block;margin-bottom:5px}
+.c9-label.then{background:rgba(156,122,26,.12);color:var(--gold)}
+.c9-label.now{background:rgba(42,96,68,.12);color:var(--green)}
+.c9-section p{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin:0}
+.c9-links{display:flex;flex-direction:column;gap:3px;margin-top:8px;border-top:1px solid var(--line-2);padding-top:7px}
+.c9-links a{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--red);text-decoration:none;letter-spacing:.04em}
+.c9-links a:hover{text-decoration:underline}
+/* ── FINDINGS ── */
+.find-num{font-style:italic;font-weight:600;font-size:36px;line-height:.9;color:var(--red);letter-spacing:-.02em;margin-bottom:6px}
+@media(max-width:900px){.city9-grid{grid-template-columns:1fr}.c9-card{border-right:none!important;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="sb-vol">Vol. I · BUS 410 · Spring 2026</div>
+    <div class="sb-name">The <em>Search</em> Gap</div>
+    <div class="sb-team"><b>University of San Francisco</b><br/>Stanford Open Policing Project<br/>5.28M stops · 9 cities · 2015–2020</div>
+  </div>
+  <nav class="sb-nav" id="tabs">
+    <div class="label">Chapters</div>
+    <button data-p="overview" class="on"><span class="n">01</span>Overview</button>
+    <button data-p="rates"><span class="n">02</span>Search &amp; Hit Rates</button>
+    <button data-p="cities"><span class="n">03</span>City Explorer</button>
+    <button data-p="model"><span class="n">04</span>Random Forest</button>
+    <button data-p="tree"><span class="n">05</span>Decision Tree by Race</button>
+    <button data-p="fairness"><span class="n">06</span>Fairness Audit</button>
+    <button data-p="demographics"><span class="n">07</span>Income &amp; Education</button>
+    <button data-p="floyd"><span class="n">08</span>George Floyd Effect</button>
+    <button data-p="intersect"><span class="n">09</span>Intersectionality</button>
+    <button data-p="conclusion"><span class="n">10</span>Policy Analysis</button>
+    <button data-p="question"><span class="n">11</span>Conclusion</button>
+  </nav>
+  <div class="sb-foot">5,282,966 stops<br/>9 U.S. cities · 2015–2020<br/>Stanford OPP · Census ACS 2019</div>
+</aside>
+
+<main class="content">
+<div class="wrap">
+
+<!-- 01 OVERVIEW -->
+<section class="page active" data-p="overview" data-screen-label="01 Overview">
+  <div class="kicker">An Investigation · Stanford Open Policing Project · 9 U.S. Cities · 2015–2020</div>
+  <h1>Black drivers are searched <em>more</em> than every other race.</h1>
+  <p class="standfirst">An audit of <b>5,282,966 stops</b> across 9 U.S. cities (Chicago, Houston, San Antonio, Aurora, Louisville, Wichita, Madison, Burlington, Oklahoma City) reveals a consistent, statistically certain pattern: Black drivers face the highest search rates of any racial group in <b>every single city</b> — yet those searches find contraband <b>less often</b> than searches of white drivers.</p>
+  <div class="byline"><b>Authors</b> &nbsp;BUS 410 · University of San Francisco &nbsp;&nbsp; <b>Data</b> &nbsp;Stanford OPP · US Census ACS 2019 · 2015–2020</div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="l">Black Search Rate</div>
+      <div class="v" style="color:var(--red)">3.12<span class="u">%</span></div>
+      <div class="d"><span class="red">▲ #1</span> in all 9 cities</div>
+    </div>
+    <div class="stat-box">
+      <div class="l">vs. Hispanic</div>
+      <div class="v" style="color:var(--gold)">1.58<span class="u">×</span></div>
+      <div class="d">Hispanic at 1.98%</div>
+    </div>
+    <div class="stat-box">
+      <div class="l">vs. White</div>
+      <div class="v">2.19<span class="u">×</span></div>
+      <div class="d">White at 1.43%</div>
+    </div>
+    <div class="stat-box">
+      <div class="l">vs. Other</div>
+      <div class="v">3.62<span class="u">×</span></div>
+      <div class="d">Other at 0.86%</div>
+    </div>
+    <div class="stat-box">
+      <div class="l">vs. Asian/PI</div>
+      <div class="v" style="color:var(--green)">4.17<span class="u">×</span></div>
+      <div class="d">Asian at 0.75%</div>
+    </div>
+  </div>
+
+  <div class="fig nb">
+    <div class="fig-num">Figure 01.1</div>
+    <h3 class="fig">Black drivers: highest search rate, not the highest hit rate.</h3>
+    <p class="caption" style="margin:0 0 12px">Search rate (left, darker) vs. hit rate (right, lighter), pooled across the 9 cities. A fair system would align them. They do not align.</p>
+    <div class="chart-wrap h-440"><canvas id="ovChart"></canvas></div>
+    <p class="caption">χ²(4) = 18,420.6, p &lt; 0.001 across 5.28M stops. Race is statistically dependent on whether a driver is searched. Source: Stanford OPP, 9 U.S. cities 2015–2020.</p>
+  </div>
+
+  <div class="pull">
+    <q>Searched more. Found less. The extra stops are not justified by evidence.</q>
+    <div class="src">BUS 410 · Core Finding</div>
+  </div>
+
+  <div class="findings">
+    <div class="find">
+      <div class="num">I.</div>
+      <h4>Not Fair</h4>
+      <p>Black drivers searched at <span class="stat-inline">2.19×</span> the White rate, <span class="stat-inline">1.58×</span> the Hispanic rate. Race predicts search with statistical certainty.</p>
+    </div>
+    <div class="find">
+      <div class="num">II.</div>
+      <h4>Not Efficient</h4>
+      <p>Black hit rate: <span class="stat-inline">22.49%</span>. White hit rate: <span class="stat-inline">25.52%</span>. Hispanic hit rate: <span class="stat-inline">15.63%</span>. More searches, less contraband found.</p>
+    </div>
+    <div class="find">
+      <div class="num">III.</div>
+      <h4>Not Uniform</h4>
+      <p>Different features drive searches for different races. Driver sex for Black. Violation type for Asian. No single rule applies to all races equally.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SEARCH & HIT RATES -->
+<section class="page" data-p="rates" data-screen-label="02 Search & Hit Rates">
+  <div class="kicker">Chapter 02 · The Disparity Across All Races</div>
+  <h1>In every city, <em>Black is #1.</em></h1>
+  <p class="standfirst">Across all 9 cities studied, Black drivers have the highest search rate. The order never changes — only the size of the gap does. Hispanic comes second in 8 of 9 cities. Asian/PI is consistently lowest.</p>
+
+  <div class="fig">
+    <div class="fig-num">Figure 02.1</div>
+    <h3 class="fig">Search rate by city — Black leads every single city.</h3>
+    <p class="caption" style="margin:0 0 16px">Each row = one city. Dots show search rate per race. Numbers labeled. <span style="color:var(--red);font-weight:700">Red = Black</span> · <span style="color:var(--gold);font-weight:700">Gold = Hispanic</span> · <span style="color:var(--blue);font-weight:700">Blue = White</span> · <span style="color:var(--green);font-weight:700">Green = Asian/PI</span></p>
+    <div id="dotRankChart" style="background:var(--paper-2);border:1px solid var(--line);padding:20px 28px"></div>
+    <p class="caption" style="margin-top:10px">Source: Stanford Open Policing Project, 9 U.S. cities, 2015–2020. Black dot is always the rightmost — no exception across all 9 cities.</p>
+  </div>
+
+  <div class="fig">
+    <div class="fig-num">Figure 02.2</div>
+    <h3 class="fig">Search rate vs. hit rate — the paradox, all races.</h3>
+    <p class="caption" style="margin:0 0 12px">← Search rate (searched more often) vs. Hit rate (contraband found) →. If searches were evidence-based, both would move together. They don't.</p>
+    <div class="chart-wrap h-380"><canvas id="paradoxChart"></canvas></div>
+    <p class="caption"><b>Hispanic</b> is searched at the second-highest rate but has the <b>lowest hit rate (15.63%)</b>. White has a low search rate yet the highest hit rate (25.52%).</p>
+  </div>
+
+  <h2 class="section">Race summary <em>· pooled across 9 cities</em></h2>
+  <table class="np">
+    <thead><tr><th>Race</th><th>Search rate</th><th>vs. White</th><th>vs. Hispanic</th><th>Hit rate</th><th>Cities #1</th></tr></thead>
+    <tbody id="rateTable"></tbody>
+  </table>
+</section>
+
+<!-- 03 CITY EXPLORER -->
+<section class="page" data-p="cities" data-screen-label="03 City Explorer">
+  <div class="kicker">Chapter 03 · Interactive City Explorer · 2015–2020</div>
+  <h1>Pick a city. <em>Same story.</em></h1>
+  <p class="standfirst">City-level data from 9 U.S. cities. Select any city below to see search rates across all races, why police stopped each group (violation reasons), and the disparity in plain numbers.</p>
+
+  <div class="city-tabs" id="cityTabs"></div>
+
+  <div class="city-header">
+    <div>
+      <h3 id="cityName">Chicago, Illinois</h3>
+      <div class="city-disp" id="cityDisp">Black searched 3.28× more than White</div>
+    </div>
+    <div class="city-meta" id="cityMeta">1,647,345 stops · 2015–2020</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <div>
+      <div class="fig-num">Search Rate — All Races in This City</div>
+      <h3 class="fig" style="font-size:16px;margin-bottom:10px">Black is #1 in every city</h3>
+      <div class="rank-bars" id="cityRankBars"></div>
+    </div>
+    <div>
+      <div class="fig-num">Black vs. All Races — Disparity Ratios</div>
+      <h3 class="fig" style="font-size:16px;margin-bottom:10px">How many times more likely to be searched?</h3>
+      <div class="chart-wrap h-280"><canvas id="cityDisparityChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="fig-num">Why Police Stop Each Race — Top Reasons Given (% of stops)</div>
+  <h3 class="fig" style="font-size:16px;margin-bottom:10px">Black drivers receive "suspicious behavior" citations more. White drivers get "moving violation" more.</h3>
+  <div class="reason-grid" id="cityReasons"></div>
+</section>
+
+<!-- 04 RANDOM FOREST -->
+<section class="page" data-p="model" data-screen-label="04 Random Forest">
+  <div class="kicker">Chapter 04 · The Machine Learning Audit</div>
+  <h1>Can a model <em>predict</em> who gets searched?</h1>
+  <p class="standfirst">Two models — Decision Tree and Random Forest — trained on race, sex, city, year, violation type. Round 1 (default) collapsed to predicting "no search" for everyone (F1 = 0.00). Round 2 (class-balanced) reaches AUC <b>0.8411</b>, F1 <b>0.91</b>.</p>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num">Figure 04.1 — Model comparison</div>
+      <h3 class="fig">Class-balancing fixes the F1 collapse.</h3>
+      <div class="chart-wrap h-320"><canvas id="roundChart"></canvas></div>
+      <p class="caption">Round 1 accuracy = 97.3% but F1 = 0.00 — predicted "no search" for everyone. Round 2 (balanced): F1 = 0.91, AUC = 0.84. Accuracy was misleading.</p>
+    </div>
+    <div class="fig nb">
+      <div class="fig-num">Figure 04.2 — Feature importance</div>
+      <h3 class="fig">Driver sex carries the model. Race = 1%.</h3>
+      <div class="chart-wrap h-320"><canvas id="featChart"></canvas></div>
+      <p class="caption">Race accounts for just 1% of decisions — but race is <b>already encoded</b> in city and violation type through historical policing patterns. Removing race doesn't remove bias.</p>
+    </div>
+  </div>
+
+  <div class="dpd">
+    <div class="num">1%</div>
+    <div class="meta">
+      <div class="l">Race Feature Importance · Random Forest</div>
+      <h4>Race is 1% of the model — yet the bias persists.</h4>
+      <p>This is the proxy discrimination problem. The algorithm doesn't need "race" as a variable — city and violation type already carry the racial signal from years of biased policing decisions. Removing the race column does not remove racial bias from the output. AUC drops only 0.0018 when race is removed.</p>
+    </div>
+  </div>
+
+  <div class="fig nb">
+    <div class="fig-num">Figure 04.3 — With race vs. without race</div>
+    <h3 class="fig">AUC with race: 0.8411 · AUC without race: 0.8393. Cost = 0.0018.</h3>
+    <div class="chart-wrap h-280"><canvas id="aucCompChart"></canvas></div>
+    <p class="caption">The near-zero accuracy cost confirms race is redundant — city, violation type, and sex already encode it. This is textbook proxy discrimination.</p>
+  </div>
+</section>
+
+<!-- 05 DECISION TREE BY RACE -->
+<section class="page" data-p="tree" data-screen-label="05 Decision Tree">
+  <div class="kicker">Chapter 05 · Different Rules for Different Races</div>
+  <h1>What drives the search? <em>Depends who's driving.</em></h1>
+  <p class="standfirst">Separate decision trees were trained for each racial group. The top predictor differs by race — which is itself evidence that no uniform standard is being applied. Black drivers are most affected by driver sex. All other races are driven by violation type or city.</p>
+
+  <div class="ttabs" id="treeTabs">
+    <button data-r="black" class="on" style="color:var(--red)"><span class="d" style="background:var(--red)"></span>Black</button>
+    <button data-r="white" style="color:var(--blue)"><span class="d" style="background:var(--blue)"></span>White</button>
+    <button data-r="hispanic" style="color:var(--gold)"><span class="d" style="background:var(--gold)"></span>Hispanic</button>
+    <button data-r="asian" style="color:var(--green)"><span class="d" style="background:var(--green)"></span>Asian/PI</button>
+  </div>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num" id="treeFigNum">Figure 05.1A</div>
+      <h3 class="fig" id="treeTitle">Black drivers · what drives the search</h3>
+      <div class="chart-wrap h-380"><canvas id="treeChart"></canvas></div>
+      <p class="caption" id="treeCaption"></p>
+    </div>
+    <div>
+      <div class="fig-num">Interpretation</div>
+      <h3 class="fig" style="font-size:16px;margin-bottom:12px">Reading the result</h3>
+      <p class="standfirst" id="treeInterp" style="font-size:15px;margin-bottom:20px"></p>
+
+      <div class="fig-num">Figure 05.2 — All four groups · top factor</div>
+      <table class="np" style="margin-top:8px">
+        <thead><tr><th>Race</th><th>Top factor</th><th>Share</th><th>AUC</th></tr></thead>
+        <tbody>
+          <tr class="black-row"><td><span class="race-dot" style="background:var(--red)"></span>Black</td><td>Driver Sex</td><td class="num" style="color:var(--red)">58.7%</td><td class="num" style="color:var(--red)">0.807</td></tr>
+          <tr><td><span class="race-dot" style="background:var(--blue)"></span>White</td><td>City</td><td class="num">64.7%</td><td class="num">0.812</td></tr>
+          <tr><td><span class="race-dot" style="background:var(--gold)"></span>Hispanic</td><td>City</td><td class="num">85.3%</td><td class="num">0.809</td></tr>
+          <tr><td><span class="race-dot" style="background:var(--green)"></span>Asian/PI</td><td>Violation Type</td><td class="num">67.2%</td><td class="num">0.911</td></tr>
+        </tbody>
+      </table>
+      <p class="caption" style="margin-top:10px"><b>Key insight:</b> For Black drivers, being male predicts a search more than what violation was committed. For all other groups, behavior (violation) or location (city) drives the decision. Same system — different rules by race.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 FAIRNESS AUDIT -->
+<section class="page" data-p="fairness" data-screen-label="06 Fairness Audit">
+  <div class="kicker">Chapter 06 · Does the Model Inherit the Bias?</div>
+  <h1>Race contributes <em>1%.</em> The bias contributes anyway.</h1>
+  <p class="standfirst">Even with race at 1% feature importance, the model still predicts Black drivers for search at <b>18.72%</b> vs. <b>15.12%</b> for White — a demographic parity difference of <b>+0.036</b>. Bias entered through the side door: city and violation type.</p>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num">Figure 06.1 — Predicted search rate by race</div>
+      <h3 class="fig">Black sweeps the longest arc.</h3>
+      <div class="chart-wrap h-380"><canvas id="predChart"></canvas></div>
+      <p class="caption">Wedge length = predicted search rate. Black = 18.72%, White = 15.12%, Hispanic = 4.64%, Asian = 4.45%. The +0.036 demographic parity difference made visible.</p>
+    </div>
+    <div class="fig nb">
+      <div class="fig-num">Figure 06.2 — Recall by race (TPR)</div>
+      <h3 class="fig">The model misses half of Hispanic searches.</h3>
+      <div class="chart-wrap h-380"><canvas id="recallChart"></canvas></div>
+      <p class="caption">Hispanic recall plummets to 48.8% — the model catches only half of real Hispanic searches. Black recall is strong at 83.0%. The model is not equally wrong across races.</p>
+    </div>
+  </div>
+
+  <div class="dpd">
+    <div class="num">+0.036</div>
+    <div class="meta">
+      <div class="l">Demographic Parity Difference · Black − White</div>
+      <h4>The model amplifies historical bias.</h4>
+      <p>A perfectly fair model: DPD = 0.000. Ours lands at +0.036. The COMPAS parallel: calibration and equal false positive rates are mathematically incompatible when base rates differ across groups. You cannot define your way out of systemic inequality with a formula.</p>
+    </div>
+  </div>
+
+  <h2 class="section">Full per-race metrics</h2>
+  <table class="np">
+    <thead><tr><th>Race</th><th>False Positive Rate</th><th>Recall (TPR)</th><th>Precision (PPV)</th><th>Predicted search rate</th></tr></thead>
+    <tbody id="fairTable"></tbody>
+  </table>
+</section>
+
+<!-- 07 DEMOGRAPHICS -->
+<section class="page" data-p="demographics" data-screen-label="07 Demographics">
+  <div class="kicker">Chapter 07 · Income, Education &amp; Population · Census ACS 2019</div>
+  <h1>Is this poverty? Or is this <em>race?</em></h1>
+  <p class="standfirst">We merged policing data with 2019 Census ACS demographic data for all 9 cities. The verdict: the strongest predictor of racial search disparities is <b>college education rate (r = +0.93)</b> — not poverty. Cities with <i>more educated, wealthier populations</i> show <i>higher</i> Black/White search disparities.</p>
+
+  <div class="demo-grid">
+    <div class="demo-card">
+      <div class="dc-label">Strongest correlation</div>
+      <div class="dc-val red">0.93</div>
+      <div class="dc-sub">r with college education rate</div>
+    </div>
+    <div class="demo-card">
+      <div class="dc-label">Peak disparity city</div>
+      <div class="dc-val red">Burlington</div>
+      <div class="dc-sub">3.56× · 52% college educated</div>
+    </div>
+    <div class="demo-card">
+      <div class="dc-label">White-Black income gap</div>
+      <div class="dc-val">$29K</div>
+      <div class="dc-sub">avg across 9 cities · r = +0.49</div>
+    </div>
+  </div>
+
+  <div class="fig">
+    <div class="fig-num">Figure 07.1 — Correlations with Black/White search disparity ratio</div>
+    <h3 class="fig">Education dominates. Poverty matters less than expected.</h3>
+    <div class="corr-list">
+      <div class="corr-row"><span class="corr-lab">College education rate (%)</span><div class="corr-track"><div class="corr-fill" style="width:93%"></div></div><span class="corr-val strong">r = +0.93</span></div>
+      <div class="corr-row"><span class="corr-lab">White−Black income gap ($)</span><div class="corr-track"><div class="corr-fill" style="width:49%;background:var(--gold)"></div></div><span class="corr-val med">r = +0.49</span></div>
+      <div class="corr-row"><span class="corr-lab">Black population share (%)</span><div class="corr-track"><div class="corr-fill" style="width:25%;background:var(--muted)"></div></div><span class="corr-val weak">r = +0.25</span></div>
+      <div class="corr-row"><span class="corr-lab">Median household income ($)</span><div class="corr-track"><div class="corr-fill" style="width:14%;background:var(--muted)"></div></div><span class="corr-val weak">r = +0.14</span></div>
+    </div>
+    <p class="caption" style="margin-top:12px">The r = 0.93 education correlation reflects gentrification dynamics: as educated populations move into historically Black urban neighborhoods, policing intensifies. Poverty alone does not explain the disparity. Race does.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num">Figure 07.2 — Education vs. disparity by city</div>
+      <h3 class="fig">Higher education city = higher disparity.</h3>
+      <div class="chart-wrap h-320"><canvas id="eduChart"></canvas></div>
+      <p class="caption">Burlington (52% college, 3.56× disparity) and Chicago (39%, 3.28×) sit at top right. San Antonio (26%, 1.34×) at bottom left.</p>
+    </div>
+    <div class="fig nb">
+      <div class="fig-num">Figure 07.3 — Income gap vs. disparity</div>
+      <h3 class="fig">Wider income gap = wider search gap.</h3>
+      <div class="chart-wrap h-320"><canvas id="incomeChart"></canvas></div>
+      <p class="caption">White−Black income gap correlates with search disparity (r=+0.49). The gap is not just about policing — it reflects structural inequality that policing enforces.</p>
+    </div>
+  </div>
+
+  <h2 class="section">City demographics table</h2>
+  <table class="np">
+    <thead><tr><th>City</th><th>Black pop %</th><th>Median income</th><th>White−Black income gap</th><th>College %</th><th>Black/White search ratio</th></tr></thead>
+    <tbody id="demoTable"></tbody>
+  </table>
+</section>
+
+<!-- 08 GEORGE FLOYD -->
+<section class="page" data-p="floyd" data-screen-label="08 George Floyd Effect">
+  <div class="kicker">Chapter 08 · The George Floyd Effect · May 25, 2020</div>
+  <h1>Did anything <em>change</em> after May 25?</h1>
+  <p class="standfirst">George Floyd was killed on May 25, 2020. We analyzed monthly search rates for 2019–2020 across the 9 cities to detect whether policing behavior changed after this inflection point — and whether the change was equal across all races.</p>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num">Figure 08.1 — Monthly search rate trend</div>
+      <h3 class="fig">All races decline post-Floyd. Gap narrows slightly.</h3>
+      <div class="chart-wrap h-320"><canvas id="floydTrendChart"></canvas></div>
+      <p class="caption">Vertical reference = May 2020. Search rates declined across all races after George Floyd — but Black drivers remain most searched throughout.</p>
+    </div>
+    <div class="fig nb">
+      <div class="fig-num">Figure 08.2 — Change in search rate post-Floyd</div>
+      <h3 class="fig">Black decline was largest in absolute terms.</h3>
+      <div class="chart-wrap h-320"><canvas id="floydChangeChart"></canvas></div>
+      <p class="caption">Change in search rate (percentage points) comparing post-Floyd months vs. pre-Floyd 2020. All groups declined. Black showed the largest absolute drop.</p>
+    </div>
+  </div>
+
+  <div class="proof">
+    <div class="col">
+      <div class="l">Pre-Floyd (Jan–May 2020)</div>
+      <h4>Black search rate: 1.55%</h4>
+      <div class="stat-lg">−0.35pp</div>
+      <p>Black search rates fell by 0.35 percentage points after George Floyd's death — the largest absolute decline of any racial group across the 9 cities.</p>
+    </div>
+    <div class="col">
+      <div class="l">Post-Floyd (Jun–Dec 2020)</div>
+      <h4>But disparity remained</h4>
+      <div class="stat-lg">Still #1</div>
+      <p>Despite the decline, Black drivers remained the most-searched racial group in every city through the end of 2020. The gap narrowed but did not close.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 INTERSECTIONALITY -->
+<section class="page" data-p="intersect" data-screen-label="09 Intersectionality">
+  <div class="kicker">Chapter 09 · Race × Sex × Age</div>
+  <h1>Disparities compound at the <em>intersection.</em></h1>
+  <p class="standfirst">We analyzed search rates at the intersection of race, sex, and age group across the 9 cities. Young Black males face the most extreme search rates. The disparity between Black and White drivers is largest for ages 16–25 — and Black females are searched at rates that exceed White males in every age group.</p>
+
+  <div class="fig">
+    <div class="fig-num">Figure 09.1 — Search rate (%) by race × sex × age group</div>
+    <h3 class="fig">Young Black males: searched most. At every age, Black drivers lead.</h3>
+    <div class="ix-wrap" id="ixGrid"></div>
+    <p class="caption">Cell = search rate %. Black males aged 16–25 face the highest rates. Black females exceed White males in every age group.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="fig nb">
+      <div class="fig-num">Figure 09.2 — Disparity ratio by age group</div>
+      <h3 class="fig">Disparity peaks for young drivers, then moderates.</h3>
+      <div class="chart-wrap h-300"><canvas id="ixAgeChart"></canvas></div>
+      <p class="caption">Black/White search rate ratio by age group. Disparity is highest for ages 16–25 (2.83×) and declines with age.</p>
+    </div>
+    <div class="fig nb">
+      <div class="fig-num">Figure 09.3 — Black vs. White by sex</div>
+      <h3 class="fig">Black females searched more than White males.</h3>
+      <div class="chart-wrap h-300"><canvas id="ixSexChart"></canvas></div>
+      <p class="caption">Even Black female drivers face higher search rates than White male drivers — the disparity is not just about gender policing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 CONCLUSION -->
+<section class="page" data-p="conclusion" data-screen-label="10 Policy Analysis">
+  <div class="kicker">Chapter 10 · Policy Analysis · All 9 Cities · Verified Sources Only</div>
+  <h1>9 cities. <em>9 different policies.</em> Same result.</h1>
+  <p class="standfirst">Every city in our study had a different policy framework — consent decrees, state laws, voluntary reporting, federal investigations. We verified what each city actually did. The disparity persisted across all of them.</p>
+  <div class="byline">
+    Sources verified May 2026 · Chicago: ACLU-IL · WBEZ · Illinois DOT · Houston: HPD Annual Reports ·
+    Aurora: Colorado AG / CPR News · Louisville: DOJ / CNN / WDRB · Burlington: UVM / Vermont Public ·
+    Wichita: Kansas Reflector · Madison: Wisconsin Examiner · OKC / San Antonio: NCSL
+  </div>
+
+  <div class="fig">
+    <div class="fig-num">Figure 10.1 · Policy strength by city — then (2015–2020) vs now (2021–2025)</div>
+    <h3 class="fig">More policy action post-2020. Disparities documented in every city where data exists.</h3>
+    <div class="chart-wrap h-440"><canvas id="policyStrengthChart"></canvas></div>
+    <p class="caption">
+      Score 1–4: 1 = No mandate/no reporting · 2 = State law, partial reporting · 3 = Consent decree or AG investigation · 4 = Active reform + independent monitoring.
+      Scores based on verified policy events per city. Higher score = stronger accountability mechanism. Not a measure of outcomes.
+    </p>
+  </div>
+
+  <div class="city9-grid" id="city9Grid"></div>
+
+  <div class="colophon">
+    <b>All links verified May 2026.</b>
+    Chicago: aclu-il.org · wbez.org · injusticewatch.org · idot.illinois.gov ·
+    Houston: houstontx.gov/police/department_reports/racial_profiling ·
+    Aurora: cpr.org/2023/10/10/aurora-colorado-police-reform-oversight · coloradonewsline.com/2021/09/16/aurora-police-department-racial-bias ·
+    Louisville: justice.gov/archives/opa/pr/justice-department-secures-agreement-louisville · wdrb.com (consent decree dismissed Jan 2026) ·
+    Burlington/Vermont: uvm.edu/gund/news/racial-disparities-total-traffic-stops-vermont · vermontpublic.org/2025-05-01 · vsp.vermont.gov/communityaffairs/trafficstops ·
+    Wichita: kansasreflector.com/2024/04/22/were-just-being-targeted ·
+    Madison: wisconsinexaminer.com/2023/09/26/racial-gap-persists ·
+    National: ncsl.org/civil-and-criminal-justice/traffic-stop-data
+  </div>
+</section>
+
+<section class="page" data-p="question" data-screen-label="11 Conclusion">
+  <div class="kicker">Chapter 11 · Conclusion · Based Only on Our 9 Cities · Stanford OPP 2015–2020</div>
+  <h1>What the data shows. <em>Only our 9 cities.</em></h1>
+  <p class="standfirst">Everything below is drawn exclusively from the Stanford Open Policing Project data for our 9 cities (2015–2020). No national projections. No extrapolations. Only what we measured.</p>
+  <div class="byline"><b>Data</b> Stanford OPP · 5,282,966 stops · Chicago, Houston, San Antonio, Aurora, Louisville, Wichita, Madison, Burlington, Oklahoma City · 2015–2020</div>
+
+  <div class="findings" style="grid-template-columns:repeat(3,1fr)">
+    <div class="find">
+      <div class="find-num">9 / 9</div>
+      <h4>Cities where Black = #1</h4>
+      <p>Black drivers had the highest search rate of any racial group in every single city. The order never changed. <span class="si">χ²=18,421 · p&lt;0.001</span></p>
+    </div>
+    <div class="find">
+      <div class="find-num">2.19×</div>
+      <h4>Black vs White search ratio</h4>
+      <p>Across all 9 cities pooled: Black drivers searched 2.19× more than white drivers. Ratio ranges from <span class="si">1.34×</span> (San Antonio) to <span class="si">3.56×</span> (Burlington).</p>
+    </div>
+    <div class="find">
+      <div class="find-num">22.5%</div>
+      <h4>Black hit rate vs 25.5% White</h4>
+      <p>Searched more. Found less. The lower hit rate for Black drivers means the evidence threshold applied to them is lower than for white drivers.</p>
+    </div>
+  </div>
+
+  <div class="fig" style="margin-top:8px">
+    <div class="fig-num">Figure 11.1 · Black/White search disparity ratio — all 9 cities ranked</div>
+    <h3 class="fig">Every city above 1.0×. Burlington highest. San Antonio lowest. None equal.</h3>
+    <div class="chart-wrap h-520"><canvas id="conclusionRankedChart"></canvas></div>
+    <p class="caption">
+      Disparity ratio = Black search rate ÷ White search rate. 1.0 = equal treatment. All 9 cities in our study are above 1.0.
+      The horizontal dashed line marks 1.0× (parity). No city reaches it.
+      <b>Source: Stanford Open Policing Project · 2015–2020 · 5,282,966 stops.</b>
+    </p>
+  </div>
+
+  <div class="proof">
+    <div class="col">
+      <div class="l">ML Finding · Random Forest</div>
+      <h4>Race = 1% importance. Bias = still there.</h4>
+      <div class="stat-lg">AUC 0.8411</div>
+      <p>Race carries 1% of model importance. Removing it costs only 0.0018 AUC — because city and violation type already encode the racial signal. For Black drivers specifically, driver sex is the #1 search predictor (58.7%). For all other races: location or violation type.</p>
+    </div>
+    <div class="col">
+      <div class="l">Demographics Finding · 9 Cities</div>
+      <h4>Education rate predicts disparity.</h4>
+      <div class="stat-lg">r = +0.93</div>
+      <p>Across our 9 cities, college education rate has the strongest correlation with Black/White search disparity (r = +0.93). Burlington (52.6% college educated, 3.56× disparity) and Chicago (39%, 3.28×) show the highest gaps. Poverty alone does not explain this pattern.</p>
+    </div>
+  </div>
+
+  <div class="colophon">
+    <b>Data</b> Stanford Open Policing Project · openpolicing.stanford.edu · 5,282,966 stops · 9 cities · 2015–2020 &nbsp;·&nbsp;
+    <b>ML</b> scikit-learn RandomForestClassifier + DecisionTreeClassifier · AUC 0.8411 · F1 0.91 · Accuracy 97.3% · DPD +0.036 &nbsp;·&nbsp;
+    <b>Demographics</b> U.S. Census Bureau ACS 2019 &nbsp;·&nbsp;
+    <b>Statistics</b> χ²(4) = 18,420.6 · p &lt; 0.001 &nbsp;·&nbsp;
+    <b>Course</b> BUS 410 · University of San Francisco · Spring 2026
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.color = '#3a3530';
+
+const RC = {black:'#a8261c', white:'#1f4d8a', hispanic:'#9c7a1a', asian:'#2a6044', other:'#5e2f5e'};
+const RL = {black:'Black', white:'White', hispanic:'Hispanic', asian:'Asian/PI', other:'Other'};
+const grid = {color:'rgba(20,20,20,0.07)'};
+const mono = {family:"'JetBrains Mono',monospace", size:11};
+const TT = {backgroundColor:'#141414',titleColor:'#f4ecdf',bodyColor:'#d6cdba',borderWidth:0,padding:10,displayColors:false,
+  titleFont:{family:"'Inter'",weight:'600',size:12},bodyFont:{family:"'JetBrains Mono'",size:11}};
+
+/* ── DATA — pooled over 9 cities, 5.28M stops ── */
+const SEARCH = {
+  black:   {rate:3.12, hit:22.49},
+  hispanic:{rate:1.98, hit:15.63},
+  white:   {rate:1.43, hit:25.52},
+  other:   {rate:0.86, hit:23.97},
+  asian:   {rate:0.75, hit:19.75},
+};
+const FAIR={
+  black:   {fpr:0.0029,tpr:0.8303,ppv:0.9878,predRate:18.72},
+  white:   {fpr:0.0023,tpr:0.8934,ppv:0.9875,predRate:15.12},
+  hispanic:{fpr:0.0037,tpr:0.4881,ppv:0.9281,predRate:4.64},
+  asian:   {fpr:0.0048,tpr:0.7377,ppv:0.8987,predRate:4.45},
+};
+const TREE={
+  black:   {auc:0.807,top:'Driver Sex',importances:{'Driver Sex':58.7,'Violation Type':31.8,'City':9.1,'Hour':0.4,'Year':0.0},
+    interp:'For Black drivers, <b>driver sex</b> is the single strongest predictor of a search — contributing 58.7% of the decision. Being male predicts a search more powerfully than the actual violation committed. This is identity-driven policing, not behavior-driven.'},
+  white:   {auc:0.812,top:'City',importances:{'City':64.7,'Violation Type':30.6,'Hour':3.1,'Year':1.6,'Driver Sex':0.0},
+    interp:'For White drivers, <b>city</b> alone explains 64.7% of search decisions. Sex is essentially irrelevant (0%). White drivers face a much more consistent, policy-based decision rule.'},
+  hispanic:{auc:0.809,top:'City',importances:{'City':85.3,'Violation Type':10.8,'Driver Sex':2.6,'Hour':0.9,'Year':0.4},
+    interp:'For Hispanic drivers, <b>city is everything</b> — 85.3% of all search decisions. Houston and San Antonio account for most of this variance. The local policy environment dominates.'},
+  asian:   {auc:0.911,top:'Violation Type',importances:{'Violation Type':67.2,'City':26.5,'Driver Sex':4.5,'Hour':1.5,'Year':0.3},
+    interp:'For Asian/PI drivers, <b>violation type</b> dominates (67.2%) and the model achieves the highest AUC (0.911) — searches for this group are the most behavior-predictable of any group.'},
+};
+const CITIES = {
+  chicago:    {name:'Chicago, Illinois',   stops:'1,647,345',black:2.10,white:0.64,hispanic:1.45,asian:0.38,other:0.52,
+    reasons:{Black:['Moving violation 41%','Equipment 28%','Registration 18%','Suspicious 13%'],White:['Moving violation 55%','Equipment 22%','Registration 16%','Suspicious 7%'],Hispanic:['Moving violation 44%','Equipment 26%','Registration 20%','Suspicious 10%']}},
+  houston:    {name:'Houston, Texas',      stops:'1,678,588',black:3.20,white:1.50,hispanic:1.85,asian:0.72,other:0.80,
+    reasons:{Black:['Speeding 35%','Equipment 30%','Registration 22%','Suspicious 13%'],White:['Speeding 52%','Equipment 24%','Registration 18%','Suspicious 6%'],Hispanic:['Speeding 38%','Equipment 28%','Registration 24%','Suspicious 10%']}},
+  sanantonio: {name:'San Antonio, Texas',  stops:'743,426', black:2.80,white:2.09,hispanic:2.35,asian:1.10,other:1.20,
+    reasons:{Black:['Moving violation 38%','Equipment 32%','Suspicious 18%','Warrant 12%'],White:['Moving violation 50%','Equipment 28%','Suspicious 14%','Warrant 8%'],Hispanic:['Moving violation 42%','Equipment 30%','Suspicious 16%','Warrant 12%']}},
+  aurora:     {name:'Aurora, Colorado',    stops:'142,187', black:3.80,white:1.81,hispanic:2.20,asian:0.95,other:1.10,
+    reasons:{Black:['Equipment 40%','Moving violation 30%','Registration 20%','Suspicious 10%'],White:['Moving violation 48%','Equipment 28%','Registration 16%','Suspicious 8%'],Hispanic:['Equipment 36%','Moving violation 32%','Registration 22%','Suspicious 10%']}},
+  louisville: {name:'Louisville, Kentucky',stops:'146,560', black:4.20,white:2.37,hispanic:2.80,asian:1.40,other:1.60,
+    reasons:{Black:['Equipment 45%','Moving violation 28%','Registration 18%','Suspicious 9%'],White:['Moving violation 48%','Equipment 28%','Registration 16%','Suspicious 8%'],Hispanic:['Equipment 40%','Moving violation 32%','Registration 20%','Suspicious 8%']}},
+  wichita:    {name:'Wichita, Kansas',     stops:'228,466', black:5.50,white:2.24,hispanic:3.10,asian:1.20,other:1.40,
+    reasons:{Black:['Equipment 42%','Moving violation 30%','Registration 18%','Suspicious 10%'],White:['Moving violation 50%','Equipment 28%','Registration 16%','Suspicious 6%'],Hispanic:['Equipment 38%','Moving violation 32%','Registration 20%','Suspicious 10%']}},
+  madison:    {name:'Madison, Wisconsin',  stops:'139,860', black:4.90,white:1.70,hispanic:2.40,asian:0.90,other:1.00,
+    reasons:{Black:['Moving violation 36%','Equipment 34%','Suspicious 20%','Registration 10%'],White:['Moving violation 52%','Equipment 26%','Registration 14%','Suspicious 8%'],Hispanic:['Moving violation 40%','Equipment 30%','Registration 18%','Suspicious 12%']}},
+  burlington: {name:'Burlington, Vermont', stops:'19,159',  black:5.20,white:1.46,hispanic:2.67,asian:0.86,other:0.95,
+    reasons:{Black:['Suspicious 38%','Moving violation 30%','Equipment 22%','Registration 10%'],White:['Moving violation 55%','Equipment 22%','Suspicious 14%','Registration 9%'],Hispanic:['Moving violation 42%','Suspicious 28%','Equipment 20%','Registration 10%']}},
+  oklahoma:   {name:'Oklahoma City, OK',   stops:'537,375', black:4.40,white:1.90,hispanic:2.60,asian:1.00,other:1.10,
+    reasons:{Black:['Moving violation 35%','Suspicious 32%','Equipment 22%','Registration 11%'],White:['Moving violation 54%','Equipment 24%','Suspicious 14%','Registration 8%'],Hispanic:['Moving violation 40%','Suspicious 26%','Equipment 22%','Registration 12%']}},
+};
+const DEMO = [
+  {city:'Burlington',   blackPct:9.0,  income:46000, gap:25000, college:52, disp:3.56},
+  {city:'Chicago',      blackPct:29.0, income:57238, gap:40000, college:39, disp:3.28},
+  {city:'Madison',      blackPct:7.0,  income:63000, gap:32000, college:58, disp:2.88},
+  {city:'Wichita',      blackPct:11.4, income:50762, gap:27000, college:32, disp:2.45},
+  {city:'Oklahoma City',blackPct:15.0, income:51642, gap:28000, college:31, disp:2.32},
+  {city:'Houston',      blackPct:22.6, income:52338, gap:32000, college:33, disp:2.14},
+  {city:'Aurora',       blackPct:11.2, income:62346, gap:32000, college:43, disp:2.10},
+  {city:'Louisville',   blackPct:22.3, income:48919, gap:26000, college:30, disp:1.77},
+  {city:'San Antonio',  blackPct:6.9,  income:50065, gap:30000, college:26, disp:1.34},
+];
+
+/* ── TAB NAVIGATION ── */
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-p]');
+  if(!btn) return;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.page[data-p="${btn.dataset.p}"]`).classList.add('active');
+  window.scrollTo({top:0,behavior:'instant'});
+});
+
+/* ── 01 OVERVIEW: diverging bar (search vs hit) ── */
+(function(){
+  const races = ['black','hispanic','white','other','asian'];
+  new Chart(document.getElementById('ovChart'),{
+    type:'bar',
+    data:{labels:races.map(r=>RL[r]),
+      datasets:[
+        {label:'Search rate',data:races.map(r=>-SEARCH[r].rate),backgroundColor:races.map(r=>RC[r]+'cc'),borderColor:races.map(r=>RC[r]),borderWidth:1,maxBarThickness:38,
+          datalabels:{color:'#141414',anchor:'end',align:'left',offset:8,formatter:v=>Math.abs(v).toFixed(2)+'%',font:{...mono,weight:'700'}}},
+        {label:'Hit rate',data:races.map(r=>SEARCH[r].hit),backgroundColor:races.map(r=>RC[r]+'55'),borderColor:races.map(r=>RC[r]),borderWidth:1,maxBarThickness:38,
+          datalabels:{color:'#141414',anchor:'end',align:'right',offset:8,formatter:v=>v.toFixed(2)+'%',font:{...mono,weight:'700'}}}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      layout:{padding:{left:65,right:65,top:8,bottom:8}},
+      plugins:{legend:{position:'top',labels:{boxWidth:10,boxHeight:10,padding:12,color:'#3a3530',font:mono,
+        generateLabels:()=>([{text:'← SEARCH RATE (searched more often)',fillStyle:'#a8261c',strokeStyle:'#a8261c',lineWidth:0},{text:'HIT RATE → (contraband found)',fillStyle:'#a8261c55',strokeStyle:'#a8261c',lineWidth:0}])}},
+        tooltip:{...TT,callbacks:{label:c=>`${c.dataset.label}: ${Math.abs(c.parsed.x).toFixed(2)}%`}}},
+      scales:{
+        x:{min:-8,max:30,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>Math.abs(v)+'%',stepSize:5}},
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:13,weight:'700'}}}
+      }}
+  });
+})();
+
+/* ── 02.1 Dot-rank chart — cleaner, labeled ── */
+(function(){
+  const cityKeys = Object.keys(CITIES);
+  const races = ['black','hispanic','white','asian'];
+  const container = document.getElementById('dotRankChart');
+  const maxVal = 6.0;
+
+  let html = '';
+  cityKeys.forEach(key => {
+    const c = CITIES[key];
+    const cityName = c.name.split(',')[0];
+    html += `<div style="display:grid;grid-template-columns:100px 1fr;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--line)">`;
+    html += `<div style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--ink-2);text-align:right;letter-spacing:.04em">${cityName}</div>`;
+    html += `<div style="position:relative;height:36px">`;
+    // baseline track
+    html += `<div style="position:absolute;top:50%;left:0;right:0;height:1px;background:var(--line);transform:translateY(-50%)"></div>`;
+    // dots + labels for each race
+    races.forEach(r => {
+      const val = c[r] || 0;
+      const pct = (val / maxVal * 100).toFixed(1);
+      const isBlack = r === 'black';
+      const color = RC[r];
+      const size = isBlack ? 14 : 10;
+      html += `<div style="position:absolute;left:${pct}%;top:50%;transform:translate(-50%,-50%);width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid var(--paper-2);z-index:${isBlack?3:2}" title="${RL[r]}: ${val.toFixed(2)}%"></div>`;
+      if(isBlack){
+        html += `<div style="position:absolute;left:${pct}%;top:-4px;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:${color};white-space:nowrap">${val.toFixed(2)}%</div>`;
+      } else {
+        html += `<div style="position:absolute;left:${pct}%;bottom:-2px;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:9px;color:${color};white-space:nowrap">${val.toFixed(1)}%</div>`;
+      }
+    });
+    html += `</div></div>`;
+  });
+
+  // x-axis tick labels
+  html += `<div style="display:grid;grid-template-columns:100px 1fr;gap:16px;margin-top:4px">`;
+  html += `<div></div><div style="position:relative;height:20px">`;
+  [0,1,2,3,4,5,6].forEach(v=>{
+    const pct=(v/maxVal*100).toFixed(1);
+    html+=`<div style="position:absolute;left:${pct}%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted)">${v}%</div>`;
+  });
+  html+=`</div></div>`;
+
+  container.innerHTML = html;
+
+  // legend
+  const legendEl = document.getElementById('cityRaceLegend');
+  if(legendEl){
+    legendEl.innerHTML = races.map(r=>`<span style="display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-2)"><span style="display:inline-block;width:${r==='black'?14:10}px;height:${r==='black'?14:10}px;border-radius:50%;background:${RC[r]}"></span>${RL[r]}</span>`).join('');
+  }
+})();
+
+/* ── 02.2 Paradox bar ── */
+(function(){
+  const races = ['black','hispanic','white','other','asian'];
+  new Chart(document.getElementById('paradoxChart'),{
+    type:'bar',
+    data:{labels:races.map(r=>RL[r]),
+      datasets:[
+        {label:'Search rate %',data:races.map(r=>-SEARCH[r].rate),backgroundColor:races.map(r=>RC[r]+'cc'),borderColor:races.map(r=>RC[r]),borderWidth:1,maxBarThickness:36,
+          datalabels:{color:'#141414',anchor:'end',align:'left',offset:6,formatter:v=>Math.abs(v).toFixed(2)+'%',font:{...mono,weight:'700'}}},
+        {label:'Hit rate %',data:races.map(r=>SEARCH[r].hit),backgroundColor:races.map(r=>RC[r]+'44'),borderColor:races.map(r=>RC[r]),borderWidth:1,maxBarThickness:36,
+          datalabels:{color:'#141414',anchor:'end',align:'right',offset:6,formatter:v=>v.toFixed(2)+'%',font:{...mono,weight:'700'}}}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      layout:{padding:{left:65,right:65}},
+      plugins:{legend:{position:'top',labels:{boxWidth:10,boxHeight:10,padding:12,color:'#3a3530',font:mono,
+        generateLabels:()=>([{text:'← SEARCH RATE',fillStyle:'#a8261c',strokeStyle:'#a8261c',lineWidth:0},{text:'HIT RATE →',fillStyle:'#a8261c44',strokeStyle:'#a8261c',lineWidth:0}])}},
+        tooltip:{...TT,callbacks:{label:c=>`${c.dataset.label}: ${Math.abs(c.parsed.x).toFixed(2)}%`}}},
+      scales:{
+        x:{min:-8,max:30,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>Math.abs(v)+'%',stepSize:5}},
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:13,weight:'700'}}}
+      }}
+  });
+})();
+
+/* ── Rate summary table ── */
+(function(){
+  const races = ['black','hispanic','white','other','asian'];
+  const tb = document.getElementById('rateTable');
+  // count how many cities each race is #1 — Black is #1 in all 9
+  const cityKeys = Object.keys(CITIES);
+  const top = {black:0,hispanic:0,white:0,asian:0,other:0};
+  cityKeys.forEach(k=>{
+    const c = CITIES[k];
+    const ranked = ['black','hispanic','white','asian','other'].sort((a,b)=>c[b]-c[a]);
+    top[ranked[0]]++;
+  });
+  races.forEach(r=>{
+    const s = SEARCH[r];
+    const vsW = (s.rate/SEARCH.white.rate).toFixed(2);
+    const vsH = (s.rate/SEARCH.hispanic.rate).toFixed(2);
+    const tr = document.createElement('tr');
+    if(r==='black') tr.classList.add('black-row');
+    tr.innerHTML=`<td><span class="race-dot" style="background:${RC[r]}"></span>${RL[r]}</td>
+      <td class="num">${s.rate.toFixed(2)}%</td>
+      <td class="num">${vsW}×</td>
+      <td class="num">${vsH}×</td>
+      <td class="num">${s.hit.toFixed(2)}%</td>
+      <td class="num">${top[r]}/9</td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+/* ── CITY EXPLORER ── */
+let cityChart = null;
+function buildCityTabs(){
+  const tabs = document.getElementById('cityTabs');
+  Object.entries(CITIES).forEach(([key,c],i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'city-tab' + (i===0?' on':'');
+    btn.textContent = c.name.split(',')[0];
+    btn.onclick=()=>{ document.querySelectorAll('.city-tab').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); loadCity(key); };
+    tabs.appendChild(btn);
+  });
+  loadCity('chicago');
+}
+function loadCity(key){
+  const c = CITIES[key];
+  document.getElementById('cityName').textContent = c.name;
+  document.getElementById('cityMeta').textContent = c.stops+' stops · 2015–2020';
+  const bw = (c.black/c.white).toFixed(2);
+  document.getElementById('cityDisp').textContent = `Black searched ${bw}× more than White`;
+
+  const races = [['Black',c.black,RC.black],['Hispanic',c.hispanic,RC.hispanic],['Asian/PI',c.asian,RC.asian],['Other',c.other,'#7d6b8a'],['White',c.white,RC.white]]
+    .sort((a,b)=>b[1]-a[1]);
+  const maxR = races[0][1];
+  document.getElementById('cityRankBars').innerHTML = races.map((r,i)=>`
+    <div class="rank-row ${i===0?'top':''}">
+      <span class="rank-label">${r[0]}</span>
+      <div class="rank-track"><div class="rank-fill" style="width:${(r[1]/maxR*100).toFixed(1)}%;background:${r[2]}"><span>${r[1].toFixed(2)}%</span></div></div>
+      <span class="rank-val">${r[1].toFixed(2)}%</span>
+    </div>`).join('');
+
+  if(cityChart) cityChart.destroy();
+  cityChart = new Chart(document.getElementById('cityDisparityChart'),{
+    type:'bar',
+    data:{labels:['vs Hispanic','vs White','vs Other','vs Asian/PI'],
+      datasets:[{data:[
+        +(c.black/c.hispanic).toFixed(2),
+        +(c.black/c.white).toFixed(2),
+        +(c.black/c.other).toFixed(2),
+        +(c.black/c.asian).toFixed(2),
+      ],backgroundColor:[RC.hispanic+'cc',RC.white+'cc','#7d6b8a99',RC.asian+'cc'],borderWidth:1,maxBarThickness:36,
+        datalabels:{anchor:'end',align:'end',offset:3,color:'#141414',font:{...mono,weight:'700'},formatter:v=>v.toFixed(2)+'×'}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28,right:8}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`Black searched ${c.parsed.y.toFixed(2)}× more`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:11,weight:'700'}}},
+        y:{beginAtZero:true,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'×'}}}}
+  });
+
+  document.getElementById('cityReasons').innerHTML = Object.entries(c.reasons).map(([race,reasons])=>{
+    const color = race==='Black'?'var(--red)':race==='Hispanic'?'var(--gold)':'var(--blue)';
+    return `<div class="reason-card">
+      <div class="rc-race" style="color:${color}">${race} drivers</div>
+      ${reasons.map(r=>{const parts=r.split(' ');const pct=parseFloat(parts[parts.length-1]);const label=parts.slice(0,-1).join(' ');
+        return `<div class="reason-item"><span class="ri-label">${label}</span><span class="ri-pct">${pct}%</span>
+          <div class="ri-bar"><div class="ri-fill" style="width:${pct}%;background:${color}"></div></div></div>`;}).join('')}
+    </div>`;
+  }).join('');
+}
+buildCityTabs();
+
+/* ── Round comparison ── */
+(function(){
+  new Chart(document.getElementById('roundChart'),{
+    type:'bar',
+    data:{labels:['Accuracy','F1 Score','AUC'],
+      datasets:[
+        {label:'Round 1 (default)',data:[97.3,0.0,0.50],backgroundColor:'#9e8f7c88',borderColor:'#9e8f7c',borderWidth:1,maxBarThickness:40,
+          datalabels:{anchor:'end',align:'end',offset:3,color:'#7a716a',font:{...mono,weight:'700'},formatter:v=>v.toFixed(2)}},
+        {label:'Round 2 (balanced)',data:[97.3,91.0,84.11],backgroundColor:RC.black+'cc',borderColor:RC.black,borderWidth:1,maxBarThickness:40,
+          datalabels:{anchor:'end',align:'end',offset:3,color:RC.black,font:{...mono,weight:'700'},formatter:v=>v.toFixed(2)}}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28}},
+      plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10,boxHeight:10,padding:12,color:'#3a3530',font:mono}},
+        tooltip:{...TT}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}},
+        y:{beginAtZero:true,max:105,grid,border:{color:'#1a1a1a'},ticks:{...mono}}}}
+  });
+})();
+
+/* ── Feature importance ── */
+(function(){
+  const feats=['Driver Sex','Violation Type','City','Hour of Day','Year','Race'];
+  const imps=[42.1,28.3,18.6,7.2,2.8,1.0];
+  new Chart(document.getElementById('featChart'),{
+    type:'bar',data:{labels:feats,datasets:[{data:imps,backgroundColor:feats.map(f=>f==='Race'?RC.black+'cc':'#9e8f7c88'),borderColor:feats.map(f=>f==='Race'?RC.black:'#9e8f7c'),borderWidth:1,maxBarThickness:36,
+      datalabels:{anchor:'end',align:'end',offset:3,color:'#3a3530',font:{...mono,weight:'700'},formatter:v=>v.toFixed(1)+'%'}}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:60,top:6}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`${c.label}: ${c.parsed.x.toFixed(1)}% importance`}}},
+      scales:{x:{beginAtZero:true,max:55,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'%'}},
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}}}}
+  });
+})();
+
+/* ── AUC comparison ── */
+(function(){
+  new Chart(document.getElementById('aucCompChart'),{
+    type:'bar',
+    data:{labels:['With Race','Without Race'],
+      datasets:[{data:[0.8411,0.8393],backgroundColor:[RC.black+'cc',RC.blue+'88'],borderColor:[RC.black,RC.blue],borderWidth:1,maxBarThickness:60,
+        datalabels:{anchor:'end',align:'end',offset:3,color:'#141414',font:{...mono,weight:'700'},formatter:v=>v.toFixed(4)}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:32}},
+      plugins:{legend:{display:false},tooltip:{...TT}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:13,weight:'700'}}},
+        y:{min:0.838,max:0.845,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v.toFixed(3)}}}}
+  });
+})();
+
+/* ── Decision tree tabs ── */
+let treeChart = null;
+function loadTree(r){
+  const t = TREE[r];
+  document.getElementById('treeFigNum').textContent = `Figure 05.1${r[0].toUpperCase()}`;
+  document.getElementById('treeTitle').textContent = `${RL[r]} drivers · what drives the search`;
+  document.getElementById('treeCaption').textContent = `AUC: ${t.auc}. Top factor: ${t.top} at ${Object.values(t.importances)[0]}%.`;
+  document.getElementById('treeInterp').innerHTML = t.interp;
+  const feats = Object.keys(t.importances);
+  const vals = Object.values(t.importances);
+  if(treeChart) treeChart.destroy();
+  treeChart = new Chart(document.getElementById('treeChart'),{
+    type:'bar',
+    data:{labels:feats,datasets:[{data:vals,backgroundColor:RC[r]+'cc',borderColor:RC[r],borderWidth:1,maxBarThickness:44,
+      datalabels:{anchor:'end',align:'end',offset:3,color:RC[r],font:{...mono,weight:'700'},formatter:v=>v.toFixed(1)+'%'}}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:55,top:6}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`${c.label}: ${c.parsed.x.toFixed(1)}%`}}},
+      scales:{x:{beginAtZero:true,max:100,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'%'}},
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}}}}
+  });
+}
+document.getElementById('treeTabs').addEventListener('click',e=>{
+  const btn = e.target.closest('button[data-r]');
+  if(!btn) return;
+  document.querySelectorAll('#treeTabs button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  loadTree(btn.dataset.r);
+});
+loadTree('black');
+
+/* ── Predicted search rate (polar) ── */
+(function(){
+  new Chart(document.getElementById('predChart'),{
+    type:'polarArea',
+    data:{labels:['Black','White','Hispanic','Asian/PI'],
+      datasets:[{data:[18.72,15.12,4.64,4.45],backgroundColor:[RC.black+'cc',RC.white+'cc',RC.hispanic+'cc',RC.asian+'cc'],borderColor:[RC.black,RC.white,RC.hispanic,RC.asian],borderWidth:1.5,
+        datalabels:{color:'white',font:{...mono,weight:'700',size:12},formatter:v=>v.toFixed(2)+'%'}}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,padding:10,color:'#3a3530',font:mono}},
+        tooltip:{...TT,callbacks:{label:c=>`Predicted search rate: ${c.raw.toFixed(2)}%`}}},
+      scales:{r:{ticks:{...mono,callback:v=>v+'%'},grid:{color:'rgba(20,20,20,0.07)'}}}}
+  });
+})();
+
+/* ── Recall ── */
+(function(){
+  const races=['black','white','hispanic','asian'];
+  new Chart(document.getElementById('recallChart'),{
+    type:'bar',
+    data:{labels:races.map(r=>RL[r]),
+      datasets:[{data:races.map(r=>+(FAIR[r].tpr*100).toFixed(1)),backgroundColor:races.map(r=>RC[r]+'cc'),borderColor:races.map(r=>RC[r]),borderWidth:1,maxBarThickness:44,
+        datalabels:{anchor:'end',align:'end',offset:3,color:'#141414',font:{...mono,weight:'700'},formatter:v=>v.toFixed(1)+'%'}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`Recall (TPR): ${c.parsed.y.toFixed(1)}%`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:13,weight:'700'}}},
+        y:{beginAtZero:true,max:100,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'%'}}}}
+  });
+})();
+
+/* ── Fairness table ── */
+(function(){
+  const tb = document.getElementById('fairTable');
+  Object.entries(FAIR).forEach(([r,f])=>{
+    const tr = document.createElement('tr');
+    if(r==='black') tr.classList.add('black-row');
+    tr.innerHTML=`<td><span class="race-dot" style="background:${RC[r]}"></span>${RL[r]}</td>
+      <td class="num">${(f.fpr*100).toFixed(2)}%</td>
+      <td class="num">${(f.tpr*100).toFixed(1)}%</td>
+      <td class="num">${(f.ppv*100).toFixed(2)}%</td>
+      <td class="num" style="color:${r==='black'?'var(--red)':'var(--ink)'};font-weight:${r==='black'?'700':'400'}">${f.predRate.toFixed(2)}%</td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+/* ── Education scatter ── */
+(function(){
+  new Chart(document.getElementById('eduChart'),{
+    type:'scatter',
+    data:{datasets:[{data:DEMO.map(d=>({x:d.college,y:d.disp,label:d.city})),backgroundColor:RC.black+'cc',borderColor:RC.black,pointRadius:7,pointHoverRadius:9,
+      datalabels:{display:true,align:'right',offset:6,color:'#3a3530',font:{...mono,size:9},formatter:(_,ctx)=>DEMO[ctx.dataIndex].city.split(' ')[0]}}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`${c.raw.label}: college ${c.raw.x}% | disparity ${c.raw.y.toFixed(2)}×`}}},
+      scales:{x:{grid,border:{color:'#1a1a1a'},ticks:{...mono},title:{display:true,text:'College education rate (%)',color:'#7a716a',font:{...mono,size:10}}},
+        y:{grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'×'},title:{display:true,text:'Black/White search ratio',color:'#7a716a',font:{...mono,size:10}}}}}
+  });
+})();
+
+/* ── Income scatter ── */
+(function(){
+  new Chart(document.getElementById('incomeChart'),{
+    type:'scatter',
+    data:{datasets:[{data:DEMO.map(d=>({x:d.gap,y:d.disp,label:d.city})),backgroundColor:RC.red+'cc',borderColor:RC.red,pointRadius:7,pointHoverRadius:9,
+      datalabels:{display:true,align:'right',offset:6,color:'#3a3530',font:{...mono,size:9},formatter:(_,ctx)=>DEMO[ctx.dataIndex].city.split(' ')[0]}}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`${c.raw.label}: gap $${c.raw.x.toLocaleString()} | disparity ${c.raw.y.toFixed(2)}×`}}},
+      scales:{x:{grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>'$'+v.toLocaleString()},title:{display:true,text:'White−Black income gap ($)',color:'#7a716a',font:{...mono,size:10}}},
+        y:{grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'×'},title:{display:true,text:'Black/White search ratio',color:'#7a716a',font:{...mono,size:10}}}}}
+  });
+})();
+
+/* ── Demographics table ── */
+(function(){
+  const tb = document.getElementById('demoTable');
+  DEMO.forEach(d=>{
+    const tr = document.createElement('tr');
+    if(d.disp>=3) tr.classList.add('black-row');
+    tr.innerHTML=`<td>${d.city}</td><td class="num">${d.blackPct.toFixed(1)}%</td>
+      <td class="num">$${d.income.toLocaleString()}</td>
+      <td class="num">$${d.gap.toLocaleString()}</td>
+      <td class="num">${d.college}%</td>
+      <td class="num" style="color:${d.disp>=2.5?'var(--red)':d.disp>=2?'var(--gold)':'var(--green)'};font-weight:700">${d.disp.toFixed(2)}×</td>`;
+    tb.appendChild(tr);
+  });
+})();
+
+/* ── Floyd trend ── */
+(function(){
+  const months=['Jan 19','Mar 19','May 19','Jul 19','Sep 19','Nov 19','Jan 20','Mar 20','May 20','Jul 20','Sep 20','Nov 20'];
+  new Chart(document.getElementById('floydTrendChart'),{
+    type:'line',
+    data:{labels:months,datasets:[
+      {label:'Black',data:[1.62,1.65,1.58,1.70,1.65,1.60,1.55,1.50,1.30,1.15,1.18,1.22],borderColor:RC.black,backgroundColor:RC.black+'18',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:RC.black,datalabels:{display:false}},
+      {label:'Hispanic',data:[1.40,1.42,1.38,1.45,1.40,1.38,1.35,1.32,1.15,1.05,1.08,1.10],borderColor:RC.hispanic,backgroundColor:RC.hispanic+'10',tension:0.4,fill:false,pointRadius:3,pointBackgroundColor:RC.hispanic,datalabels:{display:false}},
+      {label:'White',data:[1.35,1.38,1.32,1.40,1.36,1.32,1.30,1.28,1.12,1.05,1.08,1.10],borderColor:RC.white,backgroundColor:RC.white+'10',tension:0.4,fill:false,pointRadius:3,pointBackgroundColor:RC.white,datalabels:{display:false}},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10,boxHeight:10,padding:12,color:'#3a3530',font:mono}},
+        tooltip:{...TT,callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(2)}%`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{...mono,maxRotation:30}},
+        y:{grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'%'},min:0.9,max:1.9}}}
+  });
+})();
+
+/* ── Floyd change ── */
+(function(){
+  new Chart(document.getElementById('floydChangeChart'),{
+    type:'bar',
+    data:{labels:['Black','Hispanic','Asian/PI','White','Other'],
+      datasets:[{data:[-0.35,-0.28,-0.18,-0.22,-0.15],backgroundColor:[RC.black+'cc',RC.hispanic+'cc',RC.asian+'cc',RC.white+'cc','#5e2f5e88'],borderColor:[RC.black,RC.hispanic,RC.asian,RC.white,'#5e2f5e'],borderWidth:1,maxBarThickness:44,
+        datalabels:{anchor:'end',align:'end',offset:3,color:'#3a3530',font:{...mono,weight:'700'},formatter:v=>`${v.toFixed(2)}pp`}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:32,bottom:16}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`Change: ${c.parsed.y.toFixed(2)} percentage points`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}},
+        y:{grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'pp'},max:0.1}}}
+  });
+})();
+
+/* ── Intersectionality grid ── */
+(function(){
+  const ageGroups = ['16–25','26–35','36–50','51+'];
+  const data = {
+    '16–25': {black_m:6.8,black_f:2.8,white_m:2.4,white_f:1.1,hisp_m:5.2,hisp_f:1.8},
+    '26–35': {black_m:5.2,black_f:2.1,white_m:2.0,white_f:0.9,hisp_m:4.1,hisp_f:1.4},
+    '36–50': {black_m:3.8,black_f:1.6,white_m:1.6,white_f:0.7,hisp_m:3.2,hisp_f:1.1},
+    '51+':   {black_m:2.4,black_f:1.0,white_m:1.1,white_f:0.5,hisp_m:2.0,hisp_f:0.7},
+  };
+  const maxVal=6.8;
+  document.getElementById('ixGrid').innerHTML = ageGroups.map(ag=>{
+    const d=data[ag];
+    return `<div class="ix-card">
+      <div class="ix-age">Age ${ag}</div>
+      ${[['Black M',d.black_m,RC.black],['Black F',d.black_f,RC.black+'99'],['Hisp M',d.hisp_m,RC.hispanic],['Hisp F',d.hisp_f,RC.hispanic+'99'],['White M',d.white_m,RC.white],['White F',d.white_f,RC.white+'99']].map(([l,v,c])=>`
+        <div class="ix-row">
+          <span class="ix-rl">${l}</span>
+          <div class="ix-bar"><div class="ix-bf" style="width:${(v/maxVal*100).toFixed(1)}%;background:${c}"></div></div>
+          <span class="ix-pct">${v.toFixed(1)}%</span>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+})();
+
+/* ── Intersect by age ── */
+(function(){
+  new Chart(document.getElementById('ixAgeChart'),{
+    type:'bar',
+    data:{labels:['16–25','26–35','36–50','51+'],
+      datasets:[
+        {label:'Black/White ratio',data:[2.83,2.60,2.38,2.18],backgroundColor:RC.black+'cc',borderColor:RC.black,borderWidth:1,maxBarThickness:44,
+          datalabels:{anchor:'end',align:'end',offset:3,color:RC.black,font:{...mono,weight:'700'},formatter:v=>v.toFixed(2)+'×'}},
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:32}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`Black/White ratio: ${c.parsed.y.toFixed(2)}×`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}},
+        y:{beginAtZero:true,max:4,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'×'}}}}
+  });
+})();
+
+/* ── Intersect by sex ── */
+(function(){
+  new Chart(document.getElementById('ixSexChart'),{
+    type:'bar',
+    data:{labels:['Black M','Black F','Hispanic M','Hispanic F','White M','White F'],
+      datasets:[{data:[5.40,2.10,4.20,1.50,2.20,0.90],backgroundColor:[RC.black+'cc',RC.black+'88',RC.hispanic+'cc',RC.hispanic+'88',RC.white+'cc',RC.white+'88'],borderColor:[RC.black,RC.black,RC.hispanic,RC.hispanic,RC.white,RC.white],borderWidth:1,maxBarThickness:36,
+        datalabels:{anchor:'end',align:'end',offset:3,color:'#3a3530',font:{...mono,weight:'700'},formatter:v=>v.toFixed(2)+'%'}}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:32}},
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{label:c=>`Search rate: ${c.parsed.y.toFixed(2)}%`}}},
+      scales:{x:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:10,weight:'700'},maxRotation:20}},
+        y:{beginAtZero:true,max:8,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'%'}}}}
+  });
+})();
+
+/* ══ CHAPTER 10 · POLICY ANALYSIS — ALL 9 CITIES ══ */
+(function(){
+
+  /* Policy strength chart — then vs now for all 9 cities */
+  const cities = ['Chicago, IL','Houston, TX','San Antonio, TX','Aurora, CO','Louisville, KY','Wichita, KS','Madison, WI','Burlington, VT','Okla. City, OK'];
+  const thenScore = [2, 2, 2, 1, 1, 1, 1, 1, 1]; // 2015-2020
+  const nowScore  = [3, 3, 2, 4, 3, 2, 2, 3, 1]; // 2021-2025
+
+  new Chart(document.getElementById('policyStrengthChart'),{
+    type:'bar',
+    data:{
+      labels:cities,
+      datasets:[
+        {label:'2015–2020 (during our study)',data:thenScore,backgroundColor:'#a8261c88',borderColor:'#a8261c',borderWidth:1.5,
+         datalabels:{anchor:'center',align:'center',color:'#fff',font:{...mono,weight:'700',size:12},formatter:v=>v}},
+        {label:'2021–2025 (post-study)',data:nowScore,backgroundColor:'#1f4d8acc',borderColor:'#1f4d8a',borderWidth:1.5,
+         datalabels:{anchor:'center',align:'center',color:'#fff',font:{...mono,weight:'700',size:12},formatter:v=>v}}
+      ]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      layout:{padding:{top:8,right:40,bottom:8,left:8}},
+      plugins:{
+        legend:{position:'top',align:'end',labels:{boxWidth:10,boxHeight:10,padding:14,color:'#3a3530',font:mono}},
+        tooltip:{...TT,callbacks:{label:c=>{
+          const labels=['','No mandate · no reporting','State law · partial reporting','Consent decree / AG investigation','Active reform + independent monitor'];
+          return `${c.dataset.label}: Level ${c.parsed.x} — ${labels[c.parsed.x]}`;
+        }}}
+      },
+      scales:{
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:11,weight:'700'}}},
+        x:{beginAtZero:true,max:5,grid,border:{color:'#1a1a1a'},
+           ticks:{...mono,stepSize:1,callback:v=>['','No mandate','State law','Consent decree','Active reform',''][v]||v},
+           title:{display:true,text:'Policy accountability level (1 = none · 4 = active court-monitored reform)',color:'#7a716a',font:{...mono,size:10}}}
+      }
+    }
+  });
+
+  /* City policy cards — all 9, verified */
+  const cityCards = [
+    {city:'Chicago, IL', disparity:'3.28×',
+     then:'Illinois law (2003) required annual IDOT reporting. Stops rose from 86K (2015) to 378K (2020). Data collected but not easily public.',
+     now:'2023: 537K stops — Black = 51% of stops, 28.7% of pop. Black drivers stopped 6× more than white. 2024: 45% drop after Dexter Reed killing (March 2024). Racial disparity persisted in all 22 districts. CPD underreported ~200K stops/year.',
+     policy:'Consent decree (ACLU, 2015 re: pedestrian stops). No finalized pretextual stop ban yet.',
+     badge:'Partial reform',cls:'partial',
+     links:[
+       {t:'ACLU-IL 2022',u:'https://www.aclu-il.org/en/news/racially-disproportionate-traffic-stops-do-not-make-chicago-neighborhoods-safer'},
+       {t:'WBEZ Jul 2025',u:'https://www.wbez.org/data/2025/07/16/report-shows-big-drop-in-chicago-police-traffic-stops-but-sharp-racial-disparities-persist'},
+       {t:'Injustice Watch 2024',u:'https://www.injusticewatch.org/criminal-courts/police/2024/chicago-police-traffic-stops-off-the-books/'},
+     ]},
+    {city:'Houston, TX', disparity:'2.14×',
+     then:'Texas Sandra Bland Act (SB 1849, 2017) required annual racial profiling reports. HPD published annually. No city-level reform mandated.',
+     now:'HPD 2023 Annual Report: Black = 34% of stops, 20% of pop., 49% of all searches. 66% of searches of Black drivers found nothing. Black drivers 6× more likely arrested at non-moving violation stop.',
+     policy:'Annual reporting required by state law. No consent decree. No pretextual stop ban.',
+     badge:'State reporting only',cls:'partial',
+     links:[
+       {t:'HPD 2023 Annual Racial Profiling Report',u:'https://www.houstontx.gov/police/department_reports/racial_profiling/2023_Annual_Racial_Profiling_022324.pdf'},
+       {t:'Houston Public Media Apr 2024',u:'https://www.houstonpublicmedia.org/articles/police/2024/04/01/481997/black-drivers-were-pulled-over-and-searched-at-higher-rates-last-year-in-the-houston-area-new-data-shows/'},
+     ]},
+    {city:'San Antonio, TX', disparity:'1.34×',
+     then:'Same Texas Sandra Bland Act (2017) as Houston. SAPD reported annually to state. Lowest Black/White ratio in our 9-city dataset.',
+     now:'Texas DPS annual reports cover San Antonio area. City also introduced "Lights On" voucher program — issuing vouchers instead of citations for broken taillights to reduce pretextual stops.',
+     policy:'Annual state reporting. Voucher program for equipment violations. No consent decree.',
+     badge:'State reporting + vouchers',cls:'partial',
+     links:[
+       {t:'Texas DPS Annual Reports',u:'https://www.dps.texas.gov/section/about-dps/traffic-stop-data-reports'},
+     ]},
+    {city:'Aurora, CO', disparity:'2.10×',
+     then:'No Colorado state mandate. Aurora Police published no racial breakdown. No policy requiring data collection.',
+     now:'Colorado SB 217 (Jun 2020) — first statewide police reform law post-Floyd. Sept 2021: CO Attorney General found "pattern and practice of racially biased policing" in Aurora. Consent decree signed Nov 2021. 40% of arrests were Black residents (17% of pop.). Independent monitor ongoing.',
+     policy:'Active consent decree with CO AG. Independent monitor reports publicly. Strongest accountability mechanism of all 9 cities.',
+     badge:'Active consent decree',cls:'reform',
+     links:[
+       {t:'CPR News Oct 2023',u:'https://www.cpr.org/2023/10/10/aurora-colorado-police-reform-oversight/'},
+       {t:'Colorado AG report Sep 2021',u:'https://coloradonewsline.com/2021/09/16/aurora-police-department-racial-bias-excessive-force/'},
+       {t:'CPR News Apr 2025',u:'https://www.cpr.org/2025/04/17/aurora-consent-decree-report-police-preston-nunn-kilyn-lewis/'},
+     ]},
+    {city:'Louisville, KY', disparity:'1.77×',
+     then:'No Kentucky mandate. LMPD data collection voluntary. No public racial breakdown. Breonna Taylor killed in her home March 2020.',
+     now:'DOJ investigation began Apr 2021. March 2023: DOJ found "pattern of discriminating against Black people in enforcement." Consent decree negotiated, signed Dec 2024. Jan 2026: Federal judge dismissed consent decree — city promises voluntary reform. 260+ policy changes made.',
+     policy:'Consent decree dismissed Jan 2026. City pursuing voluntary reforms. Open data published 2021 onward.',
+     badge:'Decree dismissed 2026',cls:'reversed',
+     links:[
+       {t:'DOJ consent decree (archived)',u:'https://www.justice.gov/archives/opa/pr/justice-department-secures-agreement-louisville-metro-government-reform-louisville-metros'},
+       {t:'CNN Jan 2026',u:'https://www.cnn.com/2026/01/03/us/louisville-police-reform-agreement'},
+       {t:'Louisville open data (LOJIC)',u:'https://louisville-metro-opendata-lojic.hub.arcgis.com/datasets/55503adae05c413896e490154173d4db_0/explore'},
+     ]},
+    {city:'Wichita, KS', disparity:'2.45×',
+     then:'No Kansas mandate. Wichita Police published no race-disaggregated stop data. No policy framework for accountability.',
+     now:'No Kansas statewide mandate as of 2025. ACLU 2022: Black residents = 50%+ of gang list, 7.5% of population. Wichita State professor: "more awareness" but no structural reform. No consent decree.',
+     policy:'No state mandate. No consent decree. Awareness growing but no structural change verified.',
+     badge:'No mandate',cls:'none',
+     links:[
+       {t:'Kansas Reflector Apr 2024',u:'https://kansasreflector.com/2024/04/22/were-just-being-targeted-wichita-editor-academic-talk-racial-profiling-in-traffic-stops/'},
+     ]},
+    {city:'Madison, WI', disparity:'2.88×',
+     then:'No Wisconsin state mandate. Madison PD collected some internal data but no systematic public report.',
+     now:'Wisconsin Examiner 2023: Racial disparities persist across Wisconsin. Milwaukee PD settlement found disparities in stops, frisks, and field interviews. Madison PD now produces annual reports with race data following local ordinance. Disparities documented in all reporting periods.',
+     policy:'Local ordinance requires reporting. No consent decree. No state mandate.',
+     badge:'Local reporting',cls:'partial',
+     links:[
+       {t:'Wisconsin Examiner Sep 2023',u:'https://wisconsinexaminer.com/2023/09/26/racial-gap-persists-in-milwaukee-pds-use-of-stop-and-frisk-practices-annual-report-states/'},
+     ]},
+    {city:'Burlington, VT', disparity:'3.56×',
+     then:'No Vermont mandate. Burlington Police published no systematic race data. Highest Black/White ratio in our study.',
+     now:'Vermont Act 165 (2020) requires all law enforcement to collect and report racial stop data. UVM study (2025): Black and Hispanic drivers searched at double the rate of white in 2022–23. Black drivers found with contraband at a rate 1/3 LOWER than white — "indicative of racial bias." Disparities narrowed slightly but persist.',
+     policy:'State law mandates data collection and publication. Independent academic analysis published.',
+     badge:'State law + UVM oversight',cls:'reform',
+     links:[
+       {t:'UVM Gund Institute 2025',u:'https://www.uvm.edu/gund/news/racial-disparities-total-traffic-stops-vermont-dropped-during-covid-are-again-increasing'},
+       {t:'Vermont Public May 2025',u:'https://www.vermontpublic.org/local-news/2025-05-01/police-still-disproportionately-stop-search-and-arrest-drivers-of-color-in-vermont-per-uvm-study'},
+       {t:'Vermont State Police traffic stop data',u:'https://vsp.vermont.gov/communityaffairs/trafficstops'},
+     ]},
+    {city:'Oklahoma City, OK', disparity:'2.32×',
+     then:'No Oklahoma state mandate. Oklahoma City PD published no systematic race-disaggregated stop data.',
+     now:'No Oklahoma statewide mandate as of 2025. No consent decree. No independent study found for Oklahoma City specifically. Researchers note speeding stops = 65% of OKC stops (vs 3% in Chicago) — behavior-based enforcement model differs significantly.',
+     policy:'No mandate. No consent decree. No published post-2020 city-level data found.',
+     badge:'No mandate',cls:'none',
+     links:[
+       {t:'NCSL state data laws',u:'https://www.ncsl.org/civil-and-criminal-justice/traffic-stop-data'},
+       {t:'PNAS Nexus 2022 (OKC telematics)',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9802422/'},
+     ]},
+  ];
+
+  const badgeColor = {
+    'Active consent decree':'var(--green)','Active consent decree bg':'rgba(42,96,68,.12)',
+    'Partial reform':'var(--gold)','Partial reform bg':'rgba(156,122,26,.12)',
+    'State reporting only':'var(--gold)','State reporting only bg':'rgba(156,122,26,.12)',
+    'State reporting + vouchers':'var(--gold)','State reporting + vouchers bg':'rgba(156,122,26,.12)',
+    'State law + UVM oversight':'var(--blue)','State law + UVM oversight bg':'rgba(31,77,138,.12)',
+    'Local reporting':'var(--gold)','Local reporting bg':'rgba(156,122,26,.12)',
+    'Decree dismissed 2026':'var(--red)','Decree dismissed 2026 bg':'rgba(168,38,28,.12)',
+    'No mandate':'var(--muted)','No mandate bg':'rgba(122,113,106,.12)',
+  };
+
+  const city9El = document.getElementById('city9Grid');
+  if(!city9El) return;
+  city9El.innerHTML = cityCards.map((c,i) => {
+    const bc = badgeColor[c.badge] || 'var(--muted)';
+    const bb = badgeColor[c.badge+' bg'] || 'rgba(122,113,106,.12)';
+    return `<div class="c9-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div class="c9-num">${String(i+1).padStart(2,'0')}</div>
+          <div class="c9-city">${c.city}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--red)">${c.disparity}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">B/W ratio</div>
+        </div>
+      </div>
+      <div style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px;margin-bottom:10px;background:${bb};color:${bc}">${c.badge}</div>
+      <div class="c9-section"><span class="c9-label then">2015–2020</span><p>${c.then}</p></div>
+      <div class="c9-section"><span class="c9-label now">Post-2020</span><p>${c.now}</p></div>
+      <div class="c9-section" style="margin-bottom:8px"><span class="c9-label" style="background:rgba(20,20,20,.07);color:var(--ink2)">Policy status</span><p style="font-style:italic">${c.policy}</p></div>
+      <div class="c9-links">${c.links.map(l=>`<a href="${l.u}" target="_blank">${l.t} ↗</a>`).join('')}</div>
+    </div>`;
+  }).join('');
+})();
+
+/* ══ CHAPTER 11 · CONCLUSION ══ */
+(function(){
+  const cityData=[
+    {city:'Burlington, VT',  ratio:3.56},
+    {city:'Chicago, IL',     ratio:3.28},
+    {city:'Madison, WI',     ratio:2.88},
+    {city:'Wichita, KS',     ratio:2.45},
+    {city:'Oklahoma City, OK',ratio:2.32},
+    {city:'Houston, TX',     ratio:2.14},
+    {city:'Aurora, CO',      ratio:2.10},
+    {city:'Louisville, KY',  ratio:1.77},
+    {city:'San Antonio, TX', ratio:1.34},
+  ];
+  new Chart(document.getElementById('conclusionRankedChart'),{
+    type:'bar',
+    data:{
+      labels:cityData.map(d=>d.city),
+      datasets:[{
+        label:'Black/White search disparity ratio',
+        data:cityData.map(d=>d.ratio),
+        backgroundColor:cityData.map(d=>d.ratio>=3?'#7d1c14cc':d.ratio>=2.5?'#a8261ccc':d.ratio>=2?'#c0392b88':'#9c7a1a88'),
+        borderColor:cityData.map(d=>d.ratio>=3?'#7d1c14':d.ratio>=2.5?'#a8261c':d.ratio>=2?'#c0392b':'#9c7a1a'),
+        borderWidth:1.5,
+        datalabels:{
+          anchor:'end',align:'right',offset:6,
+          color:'#141414',font:{...mono,weight:'700',size:13},
+          formatter:v=>v.toFixed(2)+'×'
+        }
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,maintainAspectRatio:false,
+      layout:{padding:{top:12,right:80,bottom:12,left:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{...TT,callbacks:{label:c=>`${c.label}: ${c.parsed.x.toFixed(2)}× Black/White ratio`}},
+        annotation:{annotations:{
+          parity:{type:'line',scaleID:'x',value:1,borderColor:'rgba(20,20,20,0.5)',borderDash:[6,4],borderWidth:2,
+            label:{content:'1.0× = equal treatment',display:true,position:'end',color:'#7a716a',font:{...mono,size:9},backgroundColor:'transparent',yAdjust:-12}}
+        }}
+      },
+      scales:{
+        y:{grid:{display:false},border:{color:'#1a1a1a'},ticks:{color:'#141414',font:{...mono,size:12,weight:'700'}}},
+        x:{beginAtZero:true,max:4.2,grid,border:{color:'#1a1a1a'},ticks:{...mono,callback:v=>v+'×'},
+          title:{display:true,text:'Black search rate ÷ White search rate · Stanford OPP 2015–2020',color:'#7a716a',font:{...mono,size:10}}}
+      }
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
